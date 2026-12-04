@@ -22,6 +22,13 @@ builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
+//initializare si asociere roluri
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    SeedData.Initialize(services);
+}
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");

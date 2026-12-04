@@ -1,0 +1,86 @@
+﻿@model RecipeBox.Models.Collection
+
+@{
+    ViewBag.Title = "Detalii colectie";
+}
+
+<h2>@Model.Name</h2>
+
+@if (Model.IsPublic)
+{
+    <p>Colectie publica</p>
+}
+else
+{
+    <p>Colectie privata</p>
+}
+
+@if (TempData["message"] != null)
+{
+    <div class="alert @TempData["messageType"]">@TempData["message"]</div>
+}
+
+<hr />
+
+<h4>Retete salvate</h4>
+
+@if (ViewBag.Recipes.Count == 0)
+{
+    <p>Aceasta colectie este goala.</p>
+}
+else
+{
+    @foreach (var recipe in ViewBag.Recipes)
+    {
+        <div class="card mb-3">
+
+            <div class="card-body">
+
+                <h5>@recipe.Title</h5>
+
+                <p>Timp de preparare: @recipe.PreparationTime minute</p>
+
+                @*eliminare reteta permisa doar proprietarului*@
+                @if (ViewBag.IsOwner)
+                {
+                    <form method="post" asp-controller="Collections" asp-action="RemoveRecipe">
+
+                        <input type="hidden" name="collectionId" value="@Model.Id"/>
+
+                        <input type="hidden" name="recipeId" value="@recipe.Id"/>
+
+                        <button class="btn btn-danger" type="submit">Elimina din colectie</button>
+
+                    </form>
+                }
+
+            </div>
+
+        </div>
+    }
+}
+
+<hr />
+
+@*editare si stergere permise doar proprietarului *@
+@if (ViewBag.IsOwner)
+{
+    <div class="d-flex gap-2">
+
+        <a class="btn btn-success" asp-controller="Collections" asp-action="Edit" asp-route-id="@Model.Id"> Editeaza colectia </a>
+
+        <form method="post" asp-controller="Collections" asp-action="Delete" asp-route-id="@Model.Id">
+            <button class="btn btn-danger" type="submit">
+                Sterge colectia
+            </button>
+        </form>
+
+    </div>
+}
+
+<br />
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <a class="btn btn-outline-success" asp-controller="Collections" asp-action="Index"> Colectiile mele </a>
+}

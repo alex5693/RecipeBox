@@ -1,0 +1,53 @@
+﻿@model RecipeBox.Models.CollectionInputModel
+
+@{
+    ViewBag.Title = "Editeaza colectia";
+}
+
+<h2 class="text-center mt-5">Editeaza colectia</h2>
+
+<div class="container mt-5">
+
+    <div class="row">
+
+        <div class="col-6 offset-3">
+
+            <form method="post" asp-controller="Collections" asp-action="Edit" asp-route-id="@ViewBag.CollectionId">
+
+                <div class="form-group">
+
+                    <label asp-for="Name" class="form-label"> Numele colectiei</label>
+
+                    <input asp-for="Name" class="form-control" />
+
+                    <span asp-validation-for="Name" class="text-danger"></span>
+
+                </div>
+
+                <br />
+
+                <div class="form-check">
+
+                    <input asp-for="IsPublic" class="form-check-input" />
+
+                    <label asp-for="IsPublic" class="form-check-label">Colectie publica </label>
+
+                </div>
+
+                <br />
+
+                <button class="btn btn-success" type="submit"> Salveaza modificarile </button>
+
+                <a class="btn btn-outline-secondary" asp-controller="Collections" asp-action="Index"> Anuleaza </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

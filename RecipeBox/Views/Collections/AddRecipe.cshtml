@@ -1,0 +1,47 @@
+﻿@model RecipeBox.Models.Recipe
+
+@{
+    ViewBag.Title = "Adauga in colectie";
+}
+
+<h2 class="text-center">Adauga in colectie</h2>
+
+<br />
+
+<h4>Reteta: @Model.Title</h4>
+
+@if (ViewBag.Collections.Count == 0)
+{
+    <p>Nu ai nicio colectie.</p>
+
+    <a class="btn btn-success" asp-controller="Collections" asp-action="New">Creeaza o colectie</a>
+}
+else
+{
+    <form method="post" asp-controller="Collections" asp-action="AddRecipe">
+
+        @*transmite id-ul retetei*@
+        <input type="hidden" name="recipeId" value="@Model.Id"/>
+
+        @*afiseaza colectiile utilizatorului*@
+        <label>Alege colectia</label>
+
+        <select name="collectionId" class="form-select">
+
+            @foreach (var collection in ViewBag.Collections)
+            {
+                <option value="@collection.Id">@collection.Name</option>
+            }
+
+        </select>
+
+        <br />
+
+        <button class="btn btn-success" type="submit">Adauga reteta</button>
+
+    </form>
+}
+
+<br />
+
+<a class="btn btn-outline-secondary" asp-controller="Collections" asp-action="Index">Colectiile mele</a>
