@@ -10,6 +10,5 @@ public class Category
     [Required]
     public string Name { get; set; } = string.Empty;
 
-    public virtual ICollection<Recipe> Recipes { get; set; }
-        = new List<Recipe>();
+    public virtual ICollection<Recipe> Recipes { get; set; } = new List<Recipe>();
 }
