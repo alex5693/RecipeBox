@@ -1,0 +1,100 @@
+﻿@model RecipeBox.Models.Recipe
+@using System.Security.Claims
+
+@{
+    ViewBag.Title = "Detalii reteta";
+}
+
+@*buton revenire pagina principala*@
+<a asp-controller="Home"
+   asp-action="Index"
+   class="btn btn-secondary mb-3">
+    Inapoi la retete
+</a>
+
+<h2>@Model.Title</h2>
+@foreach (var media in Model.RecipeMedias)
+{
+    if (media.MediaType == "Image")
+    {
+        <img src="@media.Url"
+             alt="@Model.Title"
+             class="img-fluid rounded mb-3"
+             style="max-width: 500px;" />
+    }
+
+    else if (media.MediaType == "Video")
+    {
+        <video controls
+               class="mb-3"
+               style="width: 100%; max-width: 500px;">
+
+            <source src="@media.Url" type="video/mp4" />
+
+            Browserul nu suporta videoclipuri.
+
+        </video>
+    }
+
+    else if (media.MediaType == "Embed")
+    {
+        <iframe src="@media.Url"
+                width="500"
+                height="280"
+                style="max-width: 100%;"
+                title="Videoclip reteta"
+                allowfullscreen>
+        </iframe>
+    }
+}
+
+<p>Autor: @Model.User.UserName</p>
+
+<p>Categorie: @Model.Category.Name</p>
+
+<p>Timp de preparare: @Model.PreparationTime minute</p>
+
+<p>Numar de portii: @Model.Servings</p>
+
+<h4>Ingrediente</h4>
+
+<ul>
+    @foreach (var ri in Model.RecipeIngredients)
+    {
+        <li>@ri.Ingredient.Name</li>
+    }
+</ul>
+
+<h4>Mod de preparare</h4>
+
+<p>@Model.Description</p>
+
+<p>Data publicarii: @Model.CreatedAt.ToString("dd.MM.yyyy")</p>
+
+@if (User.Identity?.IsAuthenticated == true &&
+     Model.UserId == User.FindFirstValue(
+         ClaimTypes.NameIdentifier))
+{
+    <a asp-action="Edit"
+       asp-route-id="@Model.Id"
+       class="btn btn-primary">
+        Editeaza
+    </a>
+
+    <a asp-action="Delete"
+       asp-route-id="@Model.Id"
+       class="btn btn-danger">
+        Sterge
+    </a>
+}
+
+@*buton adaugare reteta in colectie*@
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <a class="btn btn-success"
+       asp-controller="Collections"
+       asp-action="AddRecipe"
+       asp-route-recipeId="@Model.Id">
+        Adauga in colectie
+    </a>
+}

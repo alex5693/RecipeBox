@@ -5,11 +5,13 @@ using RecipeBox.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
+//preluare conexiune BD
 var connectionString = builder.Configuration
     .GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException(
         "Connection string 'DefaultConnection' not found.");
 
+//configurare conexiune BD
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
 
