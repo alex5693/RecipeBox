@@ -1,0 +1,49 @@
+﻿@{
+    ViewBag.Title = "Categorii";
+}
+
+<h2 class="text-center">Administrare categorii</h2>
+
+<br />
+
+@* afisarea mesajelor *@
+@if (ViewBag.Message != null)
+{
+    <div class="alert alert-info text-center">@ViewBag.Message </div>
+}
+
+<div class="d-flex justify-content-center">
+
+    <a class="btn btn-success" asp-controller="Categories" asp-action="New">Adauga o categorie</a>
+
+</div>
+
+<br />
+
+@* afisarea tuturor categoriilor *@
+@foreach (var category in ViewBag.Categories)
+{
+    <div class="card">
+
+        <div class="card-body">
+
+            <h4>@category.Name</h4>
+
+            <div class="d-flex gap-2">
+
+                <a class="btn btn-outline-success" asp-controller="Categories" asp-action="Edit" asp-route-id="@category.Id">Editeaza</a>
+
+                <form method="post" asp-controller="Categories" asp-action="Delete" asp-route-id="@category.Id">
+                    <button class="btn btn-danger" type="submit">
+                        Sterge
+                    </button>
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <br />
+}

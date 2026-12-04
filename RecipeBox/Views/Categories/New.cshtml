@@ -1,0 +1,39 @@
+﻿@model RecipeBox.Models.Category
+
+@{
+    ViewBag.Title = "Adaugare categorie";
+}
+
+<h2 class="text-center mt-5">Adauga o categorie</h2>
+
+<div class="container mt-5">
+
+    <div class="row">
+
+        <div class="col-6 offset-3">
+
+            <form method="post" asp-controller="Categories" asp-action="New">
+
+                <div class="form-group">
+
+                    <label asp-for="Name" class="form-label"> Numele categoriei </label>
+
+                    <input asp-for="Name" class="form-control" />
+
+                    <span asp-validation-for="Name" class="text-danger"> </span>
+
+                </div>
+
+                <br />
+
+                <button class="btn btn-success" type="submit"> Adauga categoria </button>
+
+                <a class="btn btn-outline-secondary" asp-controller="Categories" asp-action="Index"> Anuleaza </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>

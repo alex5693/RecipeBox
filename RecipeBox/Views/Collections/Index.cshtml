@@ -1,0 +1,56 @@
+﻿@{
+    ViewBag.Title = "Colectiile mele";
+}
+
+<h2 class="text-center">Colectiile mele</h2>
+
+<br />
+
+@if (ViewBag.Message != null)
+{
+    <div class="alert @ViewBag.MessageType text-center">@ViewBag.Message</div>
+}
+
+<div class="d-flex justify-content-center">
+    <a class="btn btn-success" asp-controller="Collections" asp-action="New">Creeaza o colectie</a>
+</div>
+
+<br />
+
+@foreach (var collection in ViewBag.Collections)
+{
+    <div class="card">
+
+        <div class="card-body">
+
+            <h4>@collection.Name</h4>
+
+            @if (collection.IsPublic)
+            {
+                <p>Colectie publica</p>
+            }
+            else
+            {
+                <p>Colectie privata</p>
+            }
+
+            <div class="d-flex gap-2">
+
+                <a class="btn btn-success" asp-controller="Collections" asp-action="Show" asp-route-id="@collection.Id"> Vezi detalii </a>
+
+                <a class="btn btn-outline-success" asp-controller="Collections" asp-action="Edit" asp-route-id="@collection.Id">Editeaza</a>
+
+                <form method="post" asp-controller="Collections" asp-action="Delete" asp-route-id="@collection.Id">
+
+                    <button class="btn btn-danger" type="submit">Sterge</button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <br />
+}
