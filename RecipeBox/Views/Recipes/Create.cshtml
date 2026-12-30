@@ -1,0 +1,152 @@
+﻿@model RecipeBox.Models.Recipe
+
+@{
+    ViewBag.Title = "Adaugare reteta";
+}
+
+<h2>Adaugare reteta</h2>
+
+<form asp-controller="Recipes"
+      asp-action="Create"
+      method="post"
+      enctype="multipart/form-data">
+
+    <div asp-validation-summary="All"
+         class="text-danger"></div>
+
+    <label>Titlu</label>
+    <input asp-for="Title" class="form-control" />
+    <span asp-validation-for="Title"
+          class="text-danger"></span>
+
+    <br />
+
+    <label>Mod de preparare</label>
+    <textarea asp-for="Description"
+              class="form-control"></textarea>
+    <span asp-validation-for="Description"
+          class="text-danger"></span>
+
+    <br />
+
+    <label>Timp de preparare (minute)</label>
+    <input asp-for="PreparationTime"
+           class="form-control" />
+    <span asp-validation-for="PreparationTime"
+          class="text-danger"></span>
+
+    <br />
+
+    <label>Numar de portii</label>
+    <input asp-for="Servings"
+           class="form-control" />
+    <span asp-validation-for="Servings"
+          class="text-danger"></span>
+
+    <br />
+
+    <label>Categorie</label>
+    <select asp-for="CategoryId"
+            asp-items="ViewBag.Categories"
+            class="form-select">
+        <option value="0">Selectati categoria</option>
+    </select>
+    <span asp-validation-for="CategoryId"
+          class="text-danger"></span>
+
+    <br />
+
+    <label>Ingrediente</label>
+
+    <div id="ingredients">
+
+        @foreach (string ingredient in ViewBag.Ingredients)
+        {
+            <div class="d-flex mb-2">
+                <input type="text"
+                       name="ingredients"
+                       value="@ingredient"
+                       class="form-control" />
+
+                <button type="button"
+                        class="btn btn-danger"
+                        onclick="this.parentElement.remove()">
+                    X
+                </button>
+            </div>
+        }
+
+    </div>
+
+    <button type="button"
+            class="btn btn-secondary"
+            onclick="addIngredient()">
+        Adauga ingredient
+    </button>
+
+    <br /><br />
+    <label>Imagini si videoclipuri</label>
+
+    <input type="file"
+           name="mediaFiles"
+           class="form-control"
+           accept=".jpg,.jpeg,.png,.mp4"
+           multiple />
+
+    <span class="text-muted">
+        JPG, JPEG, PNG - maximum 10 MB/imagine.
+        MP4 - maximum 50 MB/video.
+        Total - maximum 60 MB.
+    </span>
+
+    @Html.ValidationMessage("MediaFiles", "",
+        new { @class = "text-danger" })
+
+    <br /><br />
+
+    <label>Link YouTube (optional)</label>
+
+    <input type="url"
+           name="videoUrl"
+           value="@ViewBag.VideoUrl"
+           class="form-control"
+           placeholder="https://www.youtube.com/watch?v=..." />
+
+    @Html.ValidationMessage("VideoUrl", "",
+        new { @class = "text-danger" })
+
+    <br /><br />
+
+    <button type="submit" class="btn btn-success">
+        Salveaza reteta
+    </button>
+
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        function addIngredient() {
+            const div = document.createElement("div");
+
+            div.className = "d-flex mb-2";
+
+            div.innerHTML = `
+                <input type="text"
+                       name="ingredients"
+                       class="form-control"
+                       placeholder="Nume ingredient" />
+
+                <button type="button"
+                        class="btn btn-danger"
+                        onclick="this.parentElement.remove()">
+                    X
+                </button>
+            `;
+
+            document.getElementById("ingredients")
+                .appendChild(div);
+        }
+    </script>
+}

@@ -1,8 +1,141 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model IEnumerable<RecipeBox.Models.Recipe>
+
+@{
+    ViewBag.Title = "Recipe Box";
+
+    int currentPage = ViewBag.CurrentPage;
+    int totalPages = ViewBag.TotalPages;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<h1 class="text-center mb-4">Recipe Box</h1>
+
+<h3>Retete disponibile</h3>
+
+<p>Numar total de retete: @ViewBag.TotalRecipes</p>
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <a asp-controller="Recipes"
+       asp-action="Create"
+       class="btn btn-success mb-4">
+        Adauga reteta
+    </a>
+}
+
+@if (!Model.Any())
+{
+    <p>Momentan nu exista retete disponibile.</p>
+}
+
+<div class="row">
+
+    @foreach (var recipe in Model)
+    {
+        var image = recipe.RecipeMedias
+            .Where(m => m.MediaType == "Image")
+            .OrderBy(m => m.Id)
+            .FirstOrDefault();
+
+        <div class="col-md-4 mb-4">
+
+            <div class="card h-100">
+
+                @if (image != null)
+                {
+                    <img src="@image.Url"
+                         alt="@recipe.Title"
+                         class="card-img-top"
+                         style="height: 220px;
+                    object-fit: cover;" />
+                }
+                else
+                {
+                    <div class="bg-light d-flex
+                        align-items-center
+                        justify-content-center"
+                         style="height: 220px;">
+
+                        Fara imagine
+
+                    </div>
+                }
+
+                <div class="card-body">
+
+                    <h5 class="card-title">
+                        @recipe.Title
+                    </h5>
+
+                    <p class="card-text">
+                        Timp de preparare:
+                        @recipe.PreparationTime minute
+                    </p>
+
+                    <p class="card-text">
+                        Voturi: 0
+                    </p>
+
+                    <a asp-controller="Recipes"
+                       asp-action="Show"
+                       asp-route-id="@recipe.Id"
+                       class="btn btn-primary">
+
+                        Vezi reteta
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
 </div>
+
+@if (totalPages > 1)
+{
+    <nav>
+        <ul class="pagination justify-content-center">
+
+            @if (currentPage > 1)
+            {
+                <li class="page-item">
+                    <a class="page-link"
+                       asp-controller="Home"
+                       asp-action="Index"
+                       asp-route-page="@(currentPage - 1)">
+                        Anterior
+                    </a>
+                </li>
+            }
+
+            @for (int i = 1; i <= totalPages; i++)
+            {
+                <li class="page-item @(i == currentPage ? "active" : "")">
+
+                    <a class="page-link"
+                       asp-controller="Home"
+                       asp-action="Index"
+                       asp-route-page="@i">
+                        @i
+                    </a>
+
+                </li>
+            }
+
+            @if (currentPage < totalPages)
+            {
+                <li class="page-item">
+                    <a class="page-link"
+                       asp-controller="Home"
+                       asp-action="Index"
+                       asp-route-page="@(currentPage + 1)">
+                        Urmator
+                    </a>
+                </li>
+            }
+
+        </ul>
+    </nav>
+}
