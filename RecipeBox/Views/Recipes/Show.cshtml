@@ -52,6 +52,20 @@
 
 <p>Categorie: @Model.Category.Name</p>
 
+@if (Model.RecipeTags.Count > 0)
+{
+    <p>
+        Tag-uri:
+
+        @foreach (var rt in Model.RecipeTags)
+        {
+            <span class="badge bg-secondary">
+                @rt.Tag.Name
+            </span>
+        }
+    </p>
+}
+
 <p>Timp de preparare: @Model.PreparationTime minute</p>
 
 <p>Numar de portii: @Model.Servings</p>

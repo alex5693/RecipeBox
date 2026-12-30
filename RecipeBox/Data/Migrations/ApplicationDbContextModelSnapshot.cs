@@ -17,7 +17,7 @@ namespace RecipeBox.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.14")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -252,7 +252,7 @@ namespace RecipeBox.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Categories");
+                    b.ToTable("Categories", (string)null);
                 });
 
             modelBuilder.Entity("RecipeBox.Models.Collection", b =>
@@ -278,7 +278,7 @@ namespace RecipeBox.Data.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Collections");
+                    b.ToTable("Collections", (string)null);
                 });
 
             modelBuilder.Entity("RecipeBox.Models.CollectionRecipe", b =>
@@ -293,7 +293,7 @@ namespace RecipeBox.Data.Migrations
 
                     b.HasIndex("RecipeId");
 
-                    b.ToTable("CollectionRecipes");
+                    b.ToTable("CollectionRecipes", (string)null);
                 });
 
             modelBuilder.Entity("RecipeBox.Models.Comment", b =>
@@ -324,7 +324,7 @@ namespace RecipeBox.Data.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Comments");
+                    b.ToTable("Comments", (string)null);
                 });
 
             modelBuilder.Entity("RecipeBox.Models.Ingredient", b =>
@@ -341,7 +341,7 @@ namespace RecipeBox.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Ingredients");
+                    b.ToTable("Ingredients", (string)null);
                 });
 
             modelBuilder.Entity("RecipeBox.Models.Recipe", b =>
@@ -382,7 +382,7 @@ namespace RecipeBox.Data.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Recipes");
+                    b.ToTable("Recipes", (string)null);
                 });
 
             modelBuilder.Entity("RecipeBox.Models.RecipeIngredient", b =>
@@ -401,7 +401,7 @@ namespace RecipeBox.Data.Migrations
 
                     b.HasIndex("IngredientId");
 
-                    b.ToTable("RecipeIngredients");
+                    b.ToTable("RecipeIngredients", (string)null);
                 });
 
             modelBuilder.Entity("RecipeBox.Models.RecipeMedia", b =>
@@ -427,7 +427,7 @@ namespace RecipeBox.Data.Migrations
 
                     b.HasIndex("RecipeId");
 
-                    b.ToTable("RecipeMedias");
+                    b.ToTable("RecipeMedias", (string)null);
                 });
 
             modelBuilder.Entity("RecipeBox.Models.RecipeTag", b =>
@@ -442,7 +442,7 @@ namespace RecipeBox.Data.Migrations
 
                     b.HasIndex("TagId");
 
-                    b.ToTable("RecipeTags");
+                    b.ToTable("RecipeTags", (string)null);
                 });
 
             modelBuilder.Entity("RecipeBox.Models.Tag", b =>
@@ -459,7 +459,7 @@ namespace RecipeBox.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Tags");
+                    b.ToTable("Tags", (string)null);
                 });
 
             modelBuilder.Entity("RecipeBox.Models.Vote", b =>
@@ -474,7 +474,7 @@ namespace RecipeBox.Data.Migrations
 
                     b.HasIndex("RecipeId");
 
-                    b.ToTable("Votes");
+                    b.ToTable("Votes", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
