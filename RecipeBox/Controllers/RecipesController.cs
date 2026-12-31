@@ -98,13 +98,13 @@ public class RecipesController : Controller
 
         if (ingredients.Count == 0)
         {
-            ModelState.AddModelError("Ingredients", "Adaugati cel putin un ingredient.");
+            ModelState.AddModelError("Ingredients", "Adaugati cel putin un ingredient");
         }
 
         if (!await db.Categories.AnyAsync(
             c => c.Id == recipe.CategoryId))
         {
-            ModelState.AddModelError("CategoryId", "Categoria selectata nu exista.");
+            ModelState.AddModelError("CategoryId", "Categoria selectata nu exista");
         }
     }
 
@@ -207,7 +207,7 @@ public class RecipesController : Controller
 
         if (!string.IsNullOrWhiteSpace(videoUrl) && embedUrl == null)
         {
-            ModelState.AddModelError("VideoUrl", "Introduceti un link YouTube valid.");
+            ModelState.AddModelError("VideoUrl", "Introduceti un link YouTube valid");
         }
 
         //salvare
@@ -255,6 +255,9 @@ public class RecipesController : Controller
             .Include(r => r.RecipeMedias)
             .Include(r => r.RecipeTags)
             .ThenInclude(rt => rt.Tag)
+            .Include(r => r.Votes)
+            .Include(r => r.Comments)
+            .ThenInclude(c => c.User)
             .FirstOrDefaultAsync(r => r.Id == id);
 
         if (recipe == null)
@@ -263,6 +266,33 @@ public class RecipesController : Controller
         }
 
         return View(recipe);
+    }
+
+    [Authorize]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ToggleVote(int id)
+    {
+        if (!await db.Recipes.AnyAsync(r => r.Id == id))
+        {
+            return NotFound();
+        }
+
+        string userId = _userManager.GetUserId(User)!;
+        Vote? vote = await db.Votes.FindAsync(userId, id);
+
+        if (vote == null)
+        {
+            Vote newVote = new Vote { UserId = userId, RecipeId = id };
+            db.Votes.Add(newVote);
+        }
+        else
+        {
+            db.Votes.Remove(vote);
+        }
+
+        await db.SaveChangesAsync();
+        return RedirectToAction("Show", new { id = id });
     }
 
     //edit GET
@@ -371,7 +401,7 @@ public class RecipesController : Controller
 
         if (!string.IsNullOrWhiteSpace(videoUrl) && embedUrl == null)
         {
-            ModelState.AddModelError("VideoUrl", "Introduceti un link YouTube valid.");
+            ModelState.AddModelError("VideoUrl", "Introduceti un link YouTube valid");
         }
 
         if (ModelState.IsValid)
@@ -475,7 +505,7 @@ public class RecipesController : Controller
             return NotFound();
         }
 
-        if (recipe.UserId != _userManager.GetUserId(User))
+        if (recipe.UserId != _userManager.GetUserId(User) && !User.IsInRole("Admin"))
         {
             return Forbid();
         }
@@ -500,7 +530,7 @@ public class RecipesController : Controller
             return NotFound();
         }
 
-        if (recipe.UserId != _userManager.GetUserId(User))
+        if (recipe.UserId != _userManager.GetUserId(User) && !User.IsInRole("Admin"))
         {
             return Forbid();
         }
@@ -538,30 +568,30 @@ public class RecipesController : Controller
 
             if (!isImage && !isVideo)
             {
-                ModelState.AddModelError("MediaFiles", "Sunt permise doar fisiere JPG, JPEG, PNG si MP4.");
+                ModelState.AddModelError("MediaFiles", "Sunt permise doar fisiere JPG, JPEG, PNG si MP4");
                 continue;
             }
 
             if (file.Length == 0)
             {
-                ModelState.AddModelError("MediaFiles", "Fisierul este gol.");
+                ModelState.AddModelError("MediaFiles", "Fisierul este gol");
                 continue;
             }
 
             if (isImage && file.Length > 10 * 1024 * 1024)
             {
-                ModelState.AddModelError("MediaFiles", "Imaginea nu poate depasi 10 MB.");
+                ModelState.AddModelError("MediaFiles", "Imaginea nu poate depasi 10 MB");
             }
 
             if (isVideo && file.Length > 50 * 1024 * 1024)
             {
-                ModelState.AddModelError("MediaFiles", "Videoclipul nu poate depasi 50 MB.");
+                ModelState.AddModelError("MediaFiles", "Videoclipul nu poate depasi 50 MB");
             }
         }
 
         if (totalSize > 60 * 1024 * 1024)
         {
-            ModelState.AddModelError("MediaFiles", "Totalul fisierelor nu poate depasi 60 MB.");
+            ModelState.AddModelError("MediaFiles", "Totalul fisierelor nu poate depasi 60 MB");
         }
     }
 
@@ -618,7 +648,10 @@ public class RecipesController : Controller
 
         string filePath = Path.Combine(env.WebRootPath, "uploads", "recipes", fileName);
 
-        System.IO.File.Exists(filePath);
+        if (System.IO.File.Exists(filePath))
+        {
+            System.IO.File.Delete(filePath);
+        }
     }
 
     private string? GetEmbedUrl(string? url)

@@ -81,7 +81,7 @@
 
     <button type="button"
             class="btn btn-secondary"
-            onclick="addIngredient()">
+            onclick="addIngredientEdit()">
         Adauga ingredient
     </button>
 
@@ -175,7 +175,7 @@
     <partial name="_ValidationScriptsPartial" />
 
     <script>
-        function addIngredient() {
+        function addIngredientEdit() {
             const div = document.createElement("div");
 
             div.className = "d-flex mb-2";
@@ -193,8 +193,7 @@
                         </button>
                     `;
 
-            document.getElementById("ingredients")
-                .appendChild(div);
+            document.getElementById("ingredients")?.appendChild(div);
         }
     </script>
 }
