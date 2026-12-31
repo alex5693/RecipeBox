@@ -1,0 +1,63 @@
+﻿@using RecipeBox.Models
+@using System.Linq
+
+@{
+    var selectedTags = ViewBag.SelectedTags as List<string> ?? new List<string>();
+
+    var suggestedTags = ViewBag.SuggestedTags as List<string> ?? new List<string>();
+
+    var categories = ViewBag.SuggestedCategories as List<Category> ?? new List<Category>();
+
+    var tagOptions = selectedTags
+        .Concat(suggestedTags)
+        .Where(t => !string.IsNullOrWhiteSpace(t))
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .ToList();
+}
+
+<br />
+
+<button type="submit" name="submitAction" value="suggest" formnovalidate class="btn btn-primary">
+    Sugereaza cu AI
+</button>
+
+<p class="text-muted">
+    Generati sugestiile inainte de a selecta fisierele media.
+</p>
+
+@if (ViewBag.AIError != null)
+{
+    <p class="text-danger"> @ViewBag.AIError</p>
+}
+
+@if (tagOptions.Count > 0)
+{
+    <h5>Tag-uri</h5>
+
+    @for (int i = 0; i < tagOptions.Count; i++)
+    {
+        bool isSelected = selectedTags.Contains(tagOptions[i], StringComparer.OrdinalIgnoreCase);
+
+        <div class="d-flex align-items-center mb-2">
+
+            <input type="checkbox" name="selectedTagIndexes" value="@i" checked="@isSelected" class="form-check-input me-2" />
+
+            <input type="text" name="tagNames" value="@tagOptions[i]" class="form-control" />
+
+        </div>
+    }
+}
+
+@if (categories.Count > 0)
+{
+    <h5>Categorii recomandate de AI</h5>
+
+    @foreach (var category in categories)
+    {
+        <button type="button" class="btn btn-outline-success me-2 mb-2" onclick="document.getElementById('CategoryId').value = '@category.Id'">
+            @category.Name
+        </button>
+    }
+}
+
+<br />

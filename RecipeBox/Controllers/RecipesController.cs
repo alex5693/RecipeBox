@@ -7,21 +7,23 @@ using Microsoft.EntityFrameworkCore;
 using RecipeBox.Data;
 using RecipeBox.Models;
 using System.Text.RegularExpressions;
+using RecipeBox.Services;
 
 namespace RecipeBox.Controllers;
 
 public class RecipesController : Controller
 {
-    //constructor
     private readonly ApplicationDbContext db;
     private readonly IWebHostEnvironment env;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IRecipeSuggestionService _suggestionService; // serviciu AI
 
-    public RecipesController(ApplicationDbContext context, IWebHostEnvironment environment, UserManager<ApplicationUser> userManager)
+    public RecipesController(ApplicationDbContext context, IWebHostEnvironment environment, UserManager<ApplicationUser> userManager, IRecipeSuggestionService suggestionService)
     {
         db = context;
         env = environment;
         _userManager = userManager;
+        _suggestionService = suggestionService;
     }
 
     private async Task<List<SelectListItem>> GetAllCategories()
@@ -40,6 +42,37 @@ public class RecipesController : Controller
         }
 
         return list;
+    }
+
+    // generarea sugestiilor AI
+    private async Task GenerateSuggestions(string title, List<string> ingredients)
+    {
+        var result = await _suggestionService.SuggestAsync(title, ingredients);
+
+        if (result.Success)
+        {
+            ViewBag.SuggestedTags = result.Tags;
+            ViewBag.SuggestedCategories = result.Categories;
+        }
+        else
+        {
+            ViewBag.AIError = result.ErrorMessage;
+        }
+    }
+
+    // preluarea tagurilor bifate de utilizator
+    private List<string> GetSelectedTags(List<string>? tagNames, List<int>? selectedTagIndexes)
+    {
+        tagNames ??= new List<string>();
+        selectedTagIndexes ??= new List<int>();
+
+        return selectedTagIndexes
+            .Where(i => i >= 0 && i < tagNames.Count)
+            .Select(i => tagNames[i])
+            .Where(t => !string.IsNullOrWhiteSpace(t))
+            .Select(t => t.Trim().ToLower())
+            .Distinct()
+            .ToList();
     }
 
     //create GET
@@ -102,13 +135,40 @@ public class RecipesController : Controller
         }
     }
 
+    // adaugarea tagurilor si reutilizarea celor existente in baza de date
+    private async Task AddTags(Recipe recipe, List<string> tags)
+    {
+        foreach (string name in tags)
+        {
+            Tag? tag = await db.Tags.FirstOrDefaultAsync(t => t.Name.ToLower() == name);
+
+            if (tag == null)
+            {
+                tag = new Tag
+                {
+                    Name = name
+                };
+
+                db.Tags.Add(tag);
+            }
+
+            RecipeTag rt = new RecipeTag
+            {
+                Recipe = recipe,
+                Tag = tag
+            };
+
+            recipe.RecipeTags.Add(rt);
+        }
+    }
+
     //create POST
     [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
     [RequestSizeLimit(65 * 1024 * 1024)]
     [RequestFormLimits(MultipartBodyLengthLimit = 65 * 1024 * 1024)]
-    public async Task<IActionResult> Create([Bind("Title,Description,PreparationTime,Servings,CategoryId")] Recipe recipe, List<string> ingredients, List<IFormFile>? mediaFiles, string? videoUrl)
+    public async Task<IActionResult> Create([Bind("Title,Description,PreparationTime,Servings,CategoryId")] Recipe recipe, List<string> ingredients, List<IFormFile>? mediaFiles, string? videoUrl, List<string>? tagNames, List<int>? selectedTagIndexes, string? submitAction)
     {
         //verificare ingrediente
         ingredients = ingredients
@@ -117,11 +177,30 @@ public class RecipesController : Controller
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
 
+        // preluarea si pastrarea tagurilor din formular
+        var selectedTags = GetSelectedTags(tagNames, selectedTagIndexes);
+
+        ViewBag.SelectedTags = selectedTags;
+        ViewBag.SuggestedTags = tagNames;
+
+        // generarea sugestiilor fara salvarea retetei
+        if (submitAction == "suggest")
+        {
+            ModelState.Clear();
+
+            await GenerateSuggestions(recipe.Title, ingredients);
+
+            ViewBag.Categories = await GetAllCategories();
+            ViewBag.Ingredients = ingredients;
+            ViewBag.VideoUrl = videoUrl;
+
+            return View(recipe);
+        }
+
         //validari
         await ValidateRecipe(recipe, ingredients);
 
         mediaFiles ??= new List<IFormFile>();
-
         ValidateMedia(mediaFiles);
 
         string? embedUrl = GetEmbedUrl(videoUrl);
@@ -141,6 +220,8 @@ public class RecipesController : Controller
             db.Recipes.Add(recipe);
 
             await AddIngredients(recipe, ingredients);
+
+            await AddTags(recipe, selectedTags); // adaugarea tagurilor acceptate
 
             await SaveMedia(recipe, mediaFiles);
 
@@ -170,8 +251,10 @@ public class RecipesController : Controller
             .Include(r => r.Category)
             .Include(r => r.User)
             .Include(r => r.RecipeIngredients)
-                .ThenInclude(ri => ri.Ingredient)
+            .ThenInclude(ri => ri.Ingredient)
             .Include(r => r.RecipeMedias)
+            .Include(r => r.RecipeTags)
+            .ThenInclude(rt => rt.Tag)
             .Include(r => r.Votes)
             .Include(r => r.Comments)
             .ThenInclude(c => c.User)
@@ -221,6 +304,8 @@ public class RecipesController : Controller
             .Include(r => r.RecipeIngredients)
             .ThenInclude(ri => ri.Ingredient)
             .Include(r => r.RecipeMedias)
+            .Include(r => r.RecipeTags)
+            .ThenInclude(rt => rt.Tag)
             .FirstOrDefaultAsync(r => r.Id == id);
 
         if (recipe == null)
@@ -239,6 +324,11 @@ public class RecipesController : Controller
             .Select(ri => ri.Ingredient.Name)
             .ToList();
 
+        // transmiterea tagurilor existente catre formularul de editare
+        ViewBag.SelectedTags = recipe.RecipeTags
+            .Select(rt => rt.Tag.Name)
+            .ToList();
+
         return View(recipe);
     }
 
@@ -248,12 +338,14 @@ public class RecipesController : Controller
     [ValidateAntiForgeryToken]
     [RequestSizeLimit(65 * 1024 * 1024)]
     [RequestFormLimits(MultipartBodyLengthLimit = 65 * 1024 * 1024)]
-    public async Task<IActionResult> Edit(int id, [Bind("Title,Description,PreparationTime,Servings,CategoryId")] Recipe requestRecipe, List<string> ingredients, List<IFormFile>? mediaFiles, List<int>? deleteMediaIds, string? videoUrl)
+    public async Task<IActionResult> Edit(int id, [Bind("Title,Description,PreparationTime,Servings,CategoryId")] Recipe requestRecipe, List<string> ingredients, List<IFormFile>? mediaFiles, List<int>? deleteMediaIds, string? videoUrl, List<string>? tagNames, List<int>? selectedTagIndexes, string? submitAction) // S3-05 - parametri suplimentari pentru tag-uri si butonul AI
     {
         Recipe? recipe = await db.Recipes
             .Include(r => r.RecipeIngredients)
             .ThenInclude(ri => ri.Ingredient)
             .Include(r => r.RecipeMedias)
+            .Include(r => r.RecipeTags)
+            .ThenInclude(rt => rt.Tag)
             .FirstOrDefaultAsync(r => r.Id == id);
 
         if (recipe == null)
@@ -272,12 +364,37 @@ public class RecipesController : Controller
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
 
+        // preluarea si pastrarea tagurilor din formular
+        var selectedTags = GetSelectedTags(tagNames, selectedTagIndexes);
+
+        ViewBag.SelectedTags = selectedTags;
+        ViewBag.SuggestedTags = tagNames;
+
+        // pastrarea selectiilor pentru stergerea fisierelor media
+        ViewBag.DeleteMediaIds = deleteMediaIds ?? new List<int>();
+
+        // generarea sugestiilor fara salvarea modificarilor
+        if (submitAction == "suggest")
+        {
+            ModelState.Clear();
+
+            await GenerateSuggestions(requestRecipe.Title, ingredients);
+
+            requestRecipe.Id = id;
+            requestRecipe.RecipeMedias = recipe.RecipeMedias;
+
+            ViewBag.Categories = await GetAllCategories();
+            ViewBag.Ingredients = ingredients;
+            ViewBag.VideoUrl = videoUrl;
+
+            return View(requestRecipe);
+        }
+
         //validari
         await ValidateRecipe(requestRecipe, ingredients);
 
         mediaFiles ??= new List<IFormFile>();
         deleteMediaIds ??= new List<int>();
-
         ValidateMedia(mediaFiles);
 
         string? embedUrl = GetEmbedUrl(videoUrl);
@@ -315,6 +432,30 @@ public class RecipesController : Controller
 
             await AddIngredients(recipe, added);
 
+            // identificarea tagurilor care nu mai sunt selectate
+            var removedTags = recipe.RecipeTags
+                .Where(rt => !selectedTags.Contains(rt.Tag.Name, StringComparer.OrdinalIgnoreCase))
+                .ToList();
+
+            // stergerea asocierilor cu tagurile deselectate
+            foreach (var rt in removedTags)
+            {
+                recipe.RecipeTags.Remove(rt);
+                db.RecipeTags.Remove(rt);
+            }
+
+            // preluarea tagurilor ramase asociate retetei
+            var existingTags = recipe.RecipeTags
+                .Select(rt => rt.Tag.Name)
+                .ToList();
+
+            // identificarea tagurilor nou selectate
+            var addedTags = selectedTags
+                .Where(t => !existingTags.Contains(t, StringComparer.OrdinalIgnoreCase))
+                .ToList();
+
+            await AddTags(recipe, addedTags); // adaugarea noilor asocieri
+
             var removedMedia = recipe.RecipeMedias
                 .Where(m => deleteMediaIds.Contains(m.Id))
                 .ToList();
@@ -343,7 +484,6 @@ public class RecipesController : Controller
         }
 
         requestRecipe.Id = id;
-
         requestRecipe.RecipeMedias = recipe.RecipeMedias;
 
         ViewBag.Categories = await GetAllCategories();
@@ -420,7 +560,6 @@ public class RecipesController : Controller
         foreach (var file in files)
         {
             string extension = Path.GetExtension(file.FileName).ToLowerInvariant();
-
             totalSize += file.Length;
 
             bool isImage = extension == ".jpg" || extension == ".jpeg" || extension == ".png";
@@ -534,7 +673,6 @@ public class RecipesController : Controller
             if (uri.AbsolutePath == "/watch")
             {
                 var query = QueryHelpers.ParseQuery(uri.Query);
-
                 videoId = query["v"].ToString();
             }
             else if (uri.AbsolutePath.StartsWith("/embed/"))

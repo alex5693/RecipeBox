@@ -81,6 +81,7 @@ public class CollectionsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> New(CollectionInputModel requestCollection)
     {
+        //regula validare pentru nume colectie
         if (ModelState.IsValid)
         {
             Collection collection = new Collection();
