@@ -133,20 +133,19 @@
             div.className = "d-flex mb-2";
 
             div.innerHTML = `
-                <input type="text"
-                       name="ingredients"
-                       class="form-control"
-                       placeholder="Nume ingredient" />
+                        <input type="text"
+                               name="ingredients"
+                               class="form-control"
+                               placeholder="Nume ingredient" />
 
-                <button type="button"
-                        class="btn btn-danger"
-                        onclick="this.parentElement.remove()">
-                    X
-                </button>
-            `;
+                        <button type="button"
+                                class="btn btn-danger"
+                                onclick="this.parentElement.remove()">
+                            X
+                        </button>
+                    `;
 
-            document.getElementById("ingredients")
-                .appendChild(div);
+            document.getElementById("ingredients")?.appendChild(div);
         }
     </script>
 }

@@ -1,0 +1,178 @@
+﻿@model IEnumerable<RecipeBox.Models.Recipe>
+
+@{
+    ViewBag.Title = "Rezultate cautare";
+
+    int currentPage = ViewBag.CurrentPage;
+    int totalPages = ViewBag.TotalPages;
+    string sort = ViewBag.Sort;
+    string search = ViewBag.SearchString;
+}
+
+<h2>Rezultatele cautarii</h2>
+
+<form asp-controller="Home"
+      asp-action="Search"
+      method="get"
+      class="d-flex mb-3">
+
+    <input type="text"
+           name="search"
+           value="@search"
+           class="form-control me-2" />
+
+    <input type="hidden" name="sort" value="@sort" />
+
+    <button type="submit" class="btn btn-success">
+        Cauta
+    </button>
+
+</form>
+
+<p>Rezultate gasite: @ViewBag.TotalRecipes</p>
+
+<div class="mb-3">
+
+    <a asp-action="Search"
+       asp-route-search="@search"
+       asp-route-sort="recent"
+       class="btn @(sort == "recent" ? "btn-primary" : "btn-outline-primary")">
+        Recente
+    </a>
+
+    <a asp-action="Search"
+       asp-route-search="@search"
+       asp-route-sort="popular"
+       class="btn @(sort == "popular" ? "btn-primary" : "btn-outline-primary")">
+        Populare
+    </a>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Inapoi la retete
+    </a>
+
+</div>
+
+@if (!Model.Any())
+{
+    <p>Nu au fost gasite retete.</p>
+}
+
+<div class="row">
+
+    @foreach (var recipe in Model)
+    {
+        var image = recipe.RecipeMedias
+            .Where(m => m.MediaType == "Image")
+            .OrderBy(m => m.Id)
+            .FirstOrDefault();
+
+        <div class="col-md-4 mb-4">
+
+            <div class="card h-100">
+
+                @if (image != null)
+                {
+                    <img src="@image.Url"
+                         alt="@recipe.Title"
+                         class="card-img-top"
+                         style="height: 220px;
+                    object-fit: cover;" />
+                }
+                else
+                {
+                    <div class="bg-light d-flex
+                        align-items-center
+                        justify-content-center"
+                         style="height: 220px;">
+
+                        Fara imagine
+
+                    </div>
+                }
+
+                <div class="card-body">
+
+                    <h5 class="card-title">
+                        @recipe.Title
+                    </h5>
+
+                    <p class="card-text">
+                        Timp de preparare:
+                        @recipe.PreparationTime minute
+                    </p>
+
+                    <p class="card-text">
+                        Voturi: @recipe.Votes.Count
+                    </p>
+
+                    <a asp-controller="Recipes"
+                       asp-action="Show"
+                       asp-route-id="@recipe.Id"
+                       class="btn btn-primary">
+
+                        Vezi reteta
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+</div>
+
+@if (totalPages > 1)
+{
+    <nav>
+        <ul class="pagination justify-content-center">
+
+            @if (currentPage > 1)
+            {
+                <li class="page-item">
+                    <a class="page-link"
+                       asp-controller="Home"
+                       asp-action="Search"
+                       asp-route-search="@search"
+                       asp-route-page="@(currentPage - 1)"
+                       asp-route-sort="@sort">
+                        Anterior
+                    </a>
+                </li>
+            }
+
+            @for (int i = 1; i <= totalPages; i++)
+            {
+                <li class="page-item @(i == currentPage ? "active" : "")">
+
+                    <a class="page-link"
+                       asp-controller="Home"
+                       asp-action="Search"
+                       asp-route-search="@search"
+                       asp-route-page="@i"
+                       asp-route-sort="@sort">
+                        @i
+                    </a>
+
+                </li>
+            }
+
+            @if (currentPage < totalPages)
+            {
+                <li class="page-item">
+                    <a class="page-link"
+                       asp-controller="Home"
+                       asp-action="Search"
+                       asp-route-search="@search"
+                       asp-route-page="@(currentPage + 1)"
+                       asp-route-sort="@sort">
+                        Urmator
+                    </a>
+                </li>
+            }
+
+        </ul>
+    </nav>
+}
