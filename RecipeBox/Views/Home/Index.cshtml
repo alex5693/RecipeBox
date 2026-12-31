@@ -5,11 +5,46 @@
 
     int currentPage = ViewBag.CurrentPage;
     int totalPages = ViewBag.TotalPages;
+    string sort = ViewBag.Sort;
 }
 
 <h1 class="text-center mb-4">Recipe Box</h1>
 
 <h3>Retete disponibile</h3>
+
+<form asp-controller="Home"
+      asp-action="Search"
+      method="get"
+      class="d-flex mb-3">
+
+    <input type="text"
+           name="search"
+           class="form-control me-2"
+           placeholder="Cauta retete..." />
+
+    <input type="hidden" name="sort" value="@sort" />
+
+    <button type="submit" class="btn btn-success">
+        Cauta
+    </button>
+
+</form>
+
+<div class="mb-3">
+    <a asp-controller="Home"
+       asp-action="Index"
+       asp-route-sort="recent"
+       class="btn @(sort == "recent" ? "btn-primary" : "btn-outline-primary")">
+        Recente
+    </a>
+
+    <a asp-controller="Home"
+       asp-action="Index"
+       asp-route-sort="popular"
+       class="btn @(sort == "popular" ? "btn-primary" : "btn-outline-primary")">
+        Populare
+    </a>
+</div>
 
 <p>Numar total de retete: @ViewBag.TotalRecipes</p>
 
@@ -72,7 +107,7 @@
                     </p>
 
                     <p class="card-text">
-                        Voturi: 0
+                        Voturi: @recipe.Votes.Count
                     </p>
 
                     <a asp-controller="Recipes"
@@ -104,7 +139,8 @@
                     <a class="page-link"
                        asp-controller="Home"
                        asp-action="Index"
-                       asp-route-page="@(currentPage - 1)">
+                       asp-route-page="@(currentPage - 1)"
+                       asp-route-sort="@sort">
                         Anterior
                     </a>
                 </li>
@@ -117,7 +153,8 @@
                     <a class="page-link"
                        asp-controller="Home"
                        asp-action="Index"
-                       asp-route-page="@i">
+                       asp-route-page="@i"
+                       asp-route-sort="@sort">
                         @i
                     </a>
 
@@ -130,7 +167,8 @@
                     <a class="page-link"
                        asp-controller="Home"
                        asp-action="Index"
-                       asp-route-page="@(currentPage + 1)">
+                       asp-route-page="@(currentPage + 1)"
+                       asp-route-sort="@sort">
                         Urmator
                     </a>
                 </li>

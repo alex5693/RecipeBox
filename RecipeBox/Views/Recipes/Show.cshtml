@@ -48,7 +48,14 @@
     }
 }
 
-<p>Autor: @Model.User.UserName</p>
+<p>
+    Autor:
+    <a asp-controller="Profiles"
+       asp-action="Show"
+       asp-route-id="@Model.UserId">
+        @Model.User.UserName
+    </a>
+</p>
 
 <p>Categorie: @Model.Category.Name</p>
 
@@ -71,6 +78,27 @@
 
 <p>Data publicarii: @Model.CreatedAt.ToString("dd.MM.yyyy")</p>
 
+<p>Voturi: @Model.Votes.Count</p>
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    bool hasVoted = Model.Votes.Any(v =>
+        v.UserId == User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+    <form asp-controller="Recipes"
+          asp-action="ToggleVote"
+          asp-route-id="@Model.Id"
+          method="post"
+          class="mb-3">
+
+        <button type="submit"
+                class="btn @(hasVoted ? "btn-success" : "btn-outline-success")">
+            @(hasVoted ? "Unlike" : "Like")
+        </button>
+
+    </form>
+}
+
 @if (User.Identity?.IsAuthenticated == true &&
      Model.UserId == User.FindFirstValue(
          ClaimTypes.NameIdentifier))
@@ -88,6 +116,15 @@
     </a>
 }
 
+@if (User.Identity?.IsAuthenticated == true && User.IsInRole("Admin"))
+{
+    <a asp-action="Delete"
+       asp-route-id="@Model.Id"
+       class="btn btn-danger">
+        Sterge
+    </a>
+}
+
 @*buton adaugare reteta in colectie*@
 @if (User.Identity?.IsAuthenticated == true)
 {
@@ -97,4 +134,81 @@
        asp-route-recipeId="@Model.Id">
         Adauga in colectie
     </a>
+}
+
+<hr />
+
+<h4>Comentarii (@Model.Comments.Count)</h4>
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <form asp-controller="Comments"
+          asp-action="Create"
+          asp-route-recipeId="@Model.Id"
+          method="post"
+          class="mb-4">
+
+        @if (TempData["CommentError"] is string error)
+        {
+            <p class="text-danger">@error</p>
+        }
+
+        <textarea name="Content"
+                  class="form-control mb-2"
+                  placeholder="Scrie un comentariu..."
+                  required></textarea>
+
+        <button type="submit" class="btn btn-success">
+            Adauga comentariu
+        </button>
+
+    </form>
+}
+
+@if (Model.Comments.Count == 0)
+{
+    <p>Nu exista comentarii.</p>
+}
+
+@foreach (var comment in Model.Comments
+    .OrderByDescending(c => c.CreatedAt))
+{
+    <div class="card mb-3">
+        <div class="card-body">
+
+            <strong>@comment.User.UserName</strong>
+
+            <p class="text-muted">
+                @comment.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+            </p>
+
+            <p>@comment.Content</p>
+
+            @if (User.Identity?.IsAuthenticated == true &&
+                 comment.UserId == User.FindFirstValue(
+                     ClaimTypes.NameIdentifier))
+            {
+                <a asp-controller="Comments"
+                   asp-action="Edit"
+                   asp-route-id="@comment.Id"
+                   class="btn btn-primary">
+                    Editeaza
+                </a>
+            }
+
+            @if (User.Identity?.IsAuthenticated == true &&
+                 (comment.UserId == User.FindFirstValue(
+                     ClaimTypes.NameIdentifier)
+                  || User.IsInRole("Admin")))
+            {
+                <a asp-controller="Comments"
+                   asp-action="Delete"
+                   asp-route-id="@comment.Id"
+                   class="btn btn-danger">
+                    Sterge
+                </a>
+            }
+
+        </div>
+    </div>
 }

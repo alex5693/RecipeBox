@@ -7,7 +7,7 @@ public class Comment
     [Key]
     public int Id { get; set; }
 
-    [Required]
+    [Required(ErrorMessage = "Comentariul este obligatoriu")]
     public string Content { get; set; } = string.Empty;
 
     public DateTime CreatedAt { get; set; }

@@ -1,0 +1,42 @@
+﻿@model RecipeBox.Models.Comment
+
+@{
+    ViewBag.Title = "Editare comentariu";
+}
+
+<h2>Editare comentariu</h2>
+
+<form asp-controller="Comments"
+      asp-action="Edit"
+      asp-route-id="@Model.Id"
+      method="post">
+
+    <div asp-validation-summary="All"
+         class="text-danger"></div>
+
+    <label>Comentariu</label>
+
+    <textarea asp-for="Content"
+              class="form-control"></textarea>
+
+    <span asp-validation-for="Content"
+          class="text-danger"></span>
+
+    <br />
+
+    <button type="submit" class="btn btn-success">
+        Salveaza
+    </button>
+
+    <a asp-controller="Recipes"
+       asp-action="Show"
+       asp-route-id="@Model.RecipeId"
+       class="btn btn-secondary">
+        Anuleaza
+    </a>
+
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

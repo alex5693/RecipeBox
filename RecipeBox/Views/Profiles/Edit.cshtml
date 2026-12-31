@@ -1,0 +1,61 @@
+﻿@model RecipeBox.Models.ApplicationUser
+
+@{
+    ViewBag.Title = "Editare profil";
+}
+
+<h2>Editare profil</h2>
+
+<form asp-controller="Profiles"
+      asp-action="Edit"
+      asp-route-id="@Model.Id"
+      method="post"
+      enctype="multipart/form-data">
+
+    <div asp-validation-summary="All"
+         class="text-danger"></div>
+
+    <label>Nume</label>
+    <input asp-for="LastName" class="form-control" />
+    <span asp-validation-for="LastName"
+          class="text-danger"></span>
+
+    <br />
+
+    <label>Prenume</label>
+    <input asp-for="FirstName" class="form-control" />
+    <span asp-validation-for="FirstName"
+          class="text-danger"></span>
+
+    <br />
+
+    <label>About</label>
+    <textarea asp-for="About"
+              class="form-control"></textarea>
+
+    <br />
+
+    <label>Imagine de profil</label>
+    <input type="file"
+           name="image"
+           accept=".jpg,.jpeg,.png"
+           class="form-control" />
+
+    <br />
+
+    <button type="submit" class="btn btn-success">
+        Salveaza
+    </button>
+
+    <a asp-controller="Profiles"
+       asp-action="Show"
+       asp-route-id="@Model.Id"
+       class="btn btn-secondary">
+        Anuleaza
+    </a>
+
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

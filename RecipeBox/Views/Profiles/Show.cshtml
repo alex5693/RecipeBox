@@ -1,0 +1,107 @@
+﻿@model RecipeBox.Models.ApplicationUser
+@using System.Security.Claims
+
+@{
+    ViewBag.Title = "Profil utilizator";
+}
+
+<h2>Profil utilizator</h2>
+
+@if (!string.IsNullOrEmpty(Model.ProfileImage))
+{
+    <img src="@Model.ProfileImage"
+         alt="Imagine de profil"
+         class="rounded mb-3"
+         style="width: 150px; height: 150px; object-fit: cover;" />
+}
+
+<h3>@Model.FirstName @Model.LastName</h3>
+
+<p>@Model.UserName</p>
+
+<h4>About</h4>
+
+<p>@Model.About</p>
+
+@if (User.Identity?.IsAuthenticated == true &&
+     Model.Id == User.FindFirstValue(ClaimTypes.NameIdentifier))
+{
+    <a asp-controller="Profiles"
+       asp-action="Edit"
+       asp-route-id="@Model.Id"
+       class="btn btn-primary">
+
+        Editeaza profilul
+
+    </a>
+}
+
+<hr />
+
+<h4>Retete publicate</h4>
+
+@if (Model.Recipes.Count == 0)
+{
+    <p>Utilizatorul nu a publicat retete.</p>
+}
+
+@foreach (var recipe in Model.Recipes
+    .OrderByDescending(r => r.CreatedAt))
+{
+    <div class="card mb-3">
+        <div class="card-body">
+
+            <h5>@recipe.Title</h5>
+
+            <p>Timp de preparare: @recipe.PreparationTime minute</p>
+
+            <a asp-controller="Recipes"
+               asp-action="Show"
+               asp-route-id="@recipe.Id"
+               class="btn btn-primary">
+                Vezi reteta
+            </a>
+
+        </div>
+    </div>
+}
+
+<hr />
+
+<h4>Colectii publice</h4>
+
+@if (ViewBag.PublicCollections.Count == 0)
+{
+    <p>Utilizatorul nu are colectii publice.</p>
+}
+
+@foreach (Collection collection in ViewBag.PublicCollections)
+{
+    <div class="card mb-3">
+        <div class="card-body">
+
+            <h5>@collection.Name</h5>
+
+            <ul>
+                @foreach (var cr in collection.CollectionRecipes)
+                {
+                    <li>
+                        <a asp-controller="Recipes"
+                           asp-action="Show"
+                           asp-route-id="@cr.RecipeId">
+                            @cr.Recipe.Title
+                        </a>
+                    </li>
+                }
+            </ul>
+
+            <a asp-controller="Collections"
+               asp-action="Show"
+               asp-route-id="@collection.Id"
+               class="btn btn-primary">
+                Vezi colectia
+            </a>
+
+        </div>
+    </div>
+}
