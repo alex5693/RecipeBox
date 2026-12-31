@@ -194,7 +194,13 @@
                    class="btn btn-primary">
                     Editeaza
                 </a>
+            }
 
+            @if (User.Identity?.IsAuthenticated == true &&
+                 (comment.UserId == User.FindFirstValue(
+                     ClaimTypes.NameIdentifier)
+                  || User.IsInRole("Admin")))
+            {
                 <a asp-controller="Comments"
                    asp-action="Delete"
                    asp-route-id="@comment.Id"

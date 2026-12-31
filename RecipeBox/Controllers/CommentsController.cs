@@ -46,7 +46,7 @@ public class CommentsController : Controller
         }
         else
         {
-            TempData["CommentError"] = "Introduceti un comentariu valid.";
+            TempData["CommentError"] = "Introduceti un comentariu valid";
         }
 
         return RedirectToAction("Show", "Recipes", new { id = recipeId });
@@ -121,7 +121,7 @@ public class CommentsController : Controller
             return NotFound();
         }
 
-        if (comment.UserId != _userManager.GetUserId(User))
+        if (comment.UserId != _userManager.GetUserId(User) && !User.IsInRole("Admin"))
         {
             return Forbid();
         }
@@ -143,7 +143,7 @@ public class CommentsController : Controller
             return NotFound();
         }
 
-        if (comment.UserId != _userManager.GetUserId(User))
+        if (comment.UserId != _userManager.GetUserId(User) && !User.IsInRole("Admin"))
         {
             return Forbid();
         }
